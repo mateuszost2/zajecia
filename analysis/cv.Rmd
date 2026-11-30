@@ -1,11 +1,11 @@
-# Imię Nazwisko
+# Mateusz Ostapkowicz
 
 **Email:** mateuszost2@gmail.com
 **Telefon:** +48 123 456 789
 **Lokalizacja:** Poznań, Polska
 
 ## Podsumowanie
-Jestem studentem III roku inżynierii danych.
+Student III roku inżynierii danych z praktyczną znajomością języka R oraz kontroli wersji w środowisku Git/GitHub.
 
 ## Doświadczenie zawodowe
 
@@ -26,8 +26,8 @@ Jestem studentem III roku inżynierii danych.
 
 ## Edukacja
 
-### Tytuł Studiów | Nazwa Uczelni
-*Rok ukończenia*
+### Informatyka i Inżynieria Danych | Uniwersytet Przyrodniczy w Poznaniu
+*2024 - obecnie*
 
 - Specjalizacja
 - Średnia ocen
@@ -49,7 +49,7 @@ Jestem studentem III roku inżynierii danych.
 ### Nazwa Projektu
 - Krótki opis
 - Technologie użyte
-- Link do repozytorium (opcjonalnie)
+- https://github.com/mateuszost2/zajecia
 
 ## Zainteresowania
 
