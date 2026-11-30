@@ -6,9 +6,8 @@ wflow_git_config(
   
 wflow_build()
   
-wflow_publish(
-  files = c("analysis/*Rmd", "analysis/_site.yml"),
-)
+wflow_publish("analysis/*Rmd", "analysis/_site.yml")
+
   
 wflow_git_remote("origin",
   user = "mateuszost2",
