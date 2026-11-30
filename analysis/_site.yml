@@ -13,6 +13,8 @@ navbar:
     href: markdown.html
   - text: CV
     href: cv.html
+  - text: Penguins
+    href: palmer_penguins_cwiczenia.html
 output:
   workflowr::wflow_html:
     toc: yes
