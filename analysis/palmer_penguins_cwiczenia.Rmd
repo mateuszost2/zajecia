@@ -57,30 +57,65 @@ Wszystkie możliwości prezentacji danych w formie tabeli można znaleźć na st
 Liczba pingwinów na wyspie:
   
 ```{r}
+data_island <- penguins %>%
+  count(island)
 
+kable(data_island, col.names = c("Wyspa", "Liczba pingwinów")) %>%
+  kable_paper(c("striped", "hover"), full_width = F)
 ```
 
 Teraz znajdźmy średnią masę ciała pingwinów:
 ```{r}
+srednia_masa <- penguins %>%
+  summarise(srednia_masa_g = round(mean(body_mass_g, na.rm = TRUE), 1))
 
+kable(srednia_masa, col.names = c("Średnia masa ciała [g]")) %>%
+  kable_paper(c("striped", "hover"), full_width = F)
 ```
 
 Następnie znajdźmy średnią masy ciała w podziale na grupy (gatunki). Użyjemy funkcji 'group_by':
 
 ```{r}
+srednia_gatunki <- penguins %>%
+  group_by(species) %>%
+  summarise(srednia_masa_g = round(mean(body_mass_g, na.rm = TRUE), 1))
 
+kable(srednia_gatunki, col.names = c("Gatunek", "Średnia masa ciała [g]")) %>%
+  kable_paper(c("striped", "hover"), full_width = F)
 ```
 
 Co jeśli chcemy wyfiltrować tylko te pingwiny, które mają masę ciała mniejszą od średniej ich gatunku? 
 
 ```{r}
+lzejsze_pingwiny <- penguins %>%
+  group_by(species) %>%
+  filter(body_mass_g < mean(body_mass_g, na.rm = TRUE)) %>%
+  ungroup()
 
+lzejsze_pingwiny %>%
+  head(10) %>%
+  kable() %>%
+  kable_paper(c("striped", "hover"), full_width = F)
 ```
 
 Dalej, jeśli chcemy ułożyć pingwiny, które mają mniejszą masę ciała niż średnia ich gatunku, w określonej kolejności (użyjemy funkcji 'arrange' z funkcją 'desc'):
 
 ```{r}
+lzejsze_pingwiny %>%
+  arrange(desc(body_mass_g)) %>%
+  head(10) %>%
+  kable() %>%
+  kable_paper(c("striped", "hover"), full_width = F)
+```
 
+Dalej, jeśli chcemy ułożyć pingwiny, które mają mniejszą masę ciała niż średnia ich gatunku, w określonej kolejności (użyjemy funkcji 'arrange' z funkcją 'desc'):
+
+```{r}
+lzejsze_pingwiny %>%
+  arrange(desc(body_mass_g)) %>%
+  head(10) %>%
+  kable() %>%
+  kable_paper(c("striped", "hover"), full_width = F)
 ```
 
 ## Podstawowe wykresy
@@ -94,12 +129,26 @@ library(ggplot2)
 Na początek stworzymy podstawowy wykres rozrzutu przedstawiający zmienność masy ciała w odniesieniu do długości płetwy pingwina:
 
 ```{r}
-
+ggplot(penguins, aes(x = body_mass_g, y = flipper_length_mm)) +
+  geom_point() +
+  labs(
+    title = "Zależność między masą ciała a długością płetwy pingwina",
+    x = "Masa ciała [g]",
+    y = "Długość płetwy [mm]"
+  ) +
+  theme_minimal()
 ```
 
 Następnie narysujemy wykres liniowy przedstawiający zmienność masy ciała w odniesieniu do długości płetwy pingwina:
 ```{r}
-
+ggplot(penguins, aes(x = body_mass_g, y = flipper_length_mm)) +
+  geom_line() +
+  labs(
+    title = "Wykres liniowy: masa ciała a długość płetwy",
+    x = "Masa ciała [g]",
+    y = "Długość płetwy [mm]"
+  ) +
+  theme_minimal()
 ```
 
 Dalej, stworzymy wykres słupkowy i histogram. Na wykresie słupkowym każdy punkt danych jest reprezentowany przez słupek, którego długość jest proporcjonalna do reprezentowanej wartości.
@@ -108,17 +157,40 @@ Wykres słupkowy i histogram przedstawiają liczbę pingwinów o danej masie cia
 
 ```{r}
 # Histogram masy ciała
-
+ggplot(penguins, aes(x = body_mass_g)) +
+  geom_histogram(bins = 20, fill = "steelblue", color = "white") +
+  labs(
+    title = "Histogram masy ciała pingwinów",
+    x = "Masa ciała [g]",
+    y = "Liczba pingwinów"
+  ) +
+  theme_minimal()
 
 # Wykres słupkowy gatunków
-
+ggplot(penguins, aes(x = species, fill = species)) +
+  geom_bar() +
+  labs(
+    title = "Liczba pingwinów poszczególnych gatunków",
+    x = "Gatunek",
+    y = "Liczba pingwinów",
+    fill = "Gatunek"
+  ) +
+  theme_minimal()
 ```
 
 ## Bardziej interesujące wykresy...
 Aby dodać odrobinę koloru, włączamy parametr koloru w nawiasach estetyki, gdzie punkty są podświetlane w zależności od gatunku pingwinów:
 
 ```{r}
-
+ggplot(penguins, aes(x = body_mass_g, y = flipper_length_mm, colour = species)) +
+  geom_point() +
+  labs(
+    title = "Masa ciała a długość płetwy w podziale na gatunki",
+    x = "Masa ciała [g]",
+    y = "Długość płetwy [mm]",
+    colour = "Gatunek"
+  ) +
+  theme_light()
 ```
 
 Podobnie możemy zmienić rozmiar punktów na podstawie poziomów kolumny czynnikowej. Jeśli chcemy pójść jeszcze dalej, możemy zmienić kształt punktu na podstawie poziomów kolumny czynnikowej:
