@@ -7,7 +7,6 @@ bibliography: references.bib
 format:
   revealjs:
     embed-resources: true
-    slide-number: true
     transition: slide
 ---
 
@@ -27,3 +26,27 @@ format:
 | `Temp` | Temperatura maksymalna [°F] |
 | `Month` | Miesiąc (5–9) |
 | `Day` | Dzień miesiąca |
+
+# 3. Pierwsze 6 wierszy
+
+```{r}
+knitr::kable(head(airquality))
+```
+
+# 4. Ostatnie 6 wierszy
+
+```{r}
+knitr::kable(tail(airquality))
+```
+
+# 5. Braki danych (`NA`)
+
+* Brakujące wartości w `Ozone`: **`r sum(is.na(airquality$Ozone))`**.
+* Brakujące wartości w `Solar.R`: **`r sum(is.na(airquality$Solar.R))`**.
+* Pozostałe kolumny są kompletne.
+
+# 6. Średnie wartości
+
+* Średnie stężenie ozonu: **`r round(mean(airquality$Ozone, na.rm = TRUE), 1)`** ppb.
+* Średnia temperatura: **`r round(mean(airquality$Temp), 1)`** °F.
+* Średnia prędkość wiatru: **`r round(mean(airquality$Wind), 1)`** mph.
