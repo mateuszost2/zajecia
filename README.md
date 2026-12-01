@@ -2,4 +2,4 @@
 
 A [workflowr][] project.
 
-[workflowr]: https://github.com/workflowr/workflowr
+[workflowr]: https://mateuszost2.github.io/zajecia/
