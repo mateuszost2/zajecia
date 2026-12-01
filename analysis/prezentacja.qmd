@@ -1,25 +1,29 @@
 ---
-title: "Prezentacja"
+title: "Jakość powietrza w Nowym Jorku (1973)"
+subtitle: "Analiza zbioru danych airquality"
 author: "Mateusz Ostapkowicz"
-format: revealjs
-editor: visual
+date: "`r Sys.Date()`"
+bibliography: references.bib
+format:
+  revealjs:
+    embed-resources: true
+    slide-number: true
+    transition: slide
 ---
 
-## Quarto
+# 1. O zbiorze danych
 
-Quarto enables you to weave together content and executable code into a finished presentation. To learn more about Quarto presentations see <https://quarto.org/docs/presentations/>.
+- Dane dotyczą jakości powietrza w Nowym Jorku w 1973 roku.
+- Zbiór zawiera **`153`** obserwacje i 6 zmiennych.
+- Pomiary prowadzono od maja do września.
 
-## Bullets
+# 2. Zmienne
 
-When you click the **Render** button a document will be generated that includes:
-
-- Content authored with markdown
-- Output from executable code
-
-## Code
-
-When you click the **Render** button a presentation will be generated that includes both content and the output of embedded code. You can embed code like this:
-
-```{r}
-1 + 1
-```
+| Zmienna | Opis |
+| :--- | :--- |
+| `Ozone` | Stężenie ozonu [ppb] |
+| `Solar.R` | Promieniowanie słoneczne |
+| `Wind` | Prędkość wiatru [mph] |
+| `Temp` | Temperatura maksymalna [°F] |
+| `Month` | Miesiąc (5–9) |
+| `Day` | Dzień miesiąca |
