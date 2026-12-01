@@ -10,43 +10,37 @@ format:
     transition: slide
 ---
 
-# 1. O zbiorze danych
+# 1. Wprowadzenie do analizy
 
-- Dane dotyczą jakości powietrza w Nowym Jorku w 1973 roku.
-- Zbiór zawiera **`153`** obserwacje i 6 zmiennych.
-- Pomiary prowadzono od maja do września.
+* Prezentacja przedstawia analizę codziennych pomiarów jakości powietrza w Nowym Jorku od maja do września 1973 roku.
+* Dane pochodzą ze zbioru `airquality`
+* Wizualizacje przygotowano przy użyciu pakietów `ggplot2`.
 
-# 2. Zmienne
+# 2. Charakterystyka zbioru `airquality`
 
-| Zmienna | Opis |
-| :--- | :--- |
-| `Ozone` | Stężenie ozonu [ppb] |
-| `Solar.R` | Promieniowanie słoneczne |
-| `Wind` | Prędkość wiatru [mph] |
-| `Temp` | Temperatura maksymalna [°F] |
-| `Month` | Miesiąc (5–9) |
-| `Day` | Dzień miesiąca |
+* Zbiór zawiera dokładnie **`r nrow(aq)`** obserwacji oraz **`r ncol(airquality)`** zmiennych.
+* Badanie obejmuje **5 miesięcy** (od maja do września).
+* Głównym celem jest zbadanie wpływu pogody (temperatury, wiatru, nasłonecznienia) na stężenie ozonu.
 
-# 3. Pierwsze 6 wierszy
+# 3. Opis zmiennych (tabela Markdown)
+
+| Zmienna | Jednostka | Opis pomiaru |
+| :--- | :--- | :--- |
+| `Ozone` | ppb | Średnie stężenie ozonu (13:00–15:00, Roosevelt Island) |
+| `Solar.R` | langley | Promieniowanie słoneczne (08:00–12:00, Central Park) |
+| `Wind` | mph | Średnia prędkość wiatru (07:00–10:00, lotnisko LaGuardia) |
+| `Temp` | °F | Maksymalna temperatura dzienna (lotnisko LaGuardia) |
+| `Month` | 5–9 | Miesiąc pomiaru (Maj – Wrzesień) |
+| `Day` | 1–31 | Dzień miesiąca |
+
+# 4. Podgląd surowych danych (`knitr::kable`)
 
 ```{r}
-knitr::kable(head(airquality))
+knitr::kable(head(airquality, 7), caption = "Pierwsze 7 wierszy zbioru airquality")
 ```
 
-# 4. Ostatnie 6 wierszy
+# 5. Problem brakujących danych (`NA`)
 
-```{r}
-knitr::kable(tail(airquality))
-```
-
-# 5. Braki danych (`NA`)
-
-* Brakujące wartości w `Ozone`: **`r sum(is.na(airquality$Ozone))`**.
-* Brakujące wartości w `Solar.R`: **`r sum(is.na(airquality$Solar.R))`**.
-* Pozostałe kolumny są kompletne.
-
-# 6. Średnie wartości
-
-* Średnie stężenie ozonu: **`r round(mean(airquality$Ozone, na.rm = TRUE), 1)`** ppb.
-* Średnia temperatura: **`r round(mean(airquality$Temp), 1)`** °F.
-* Średnia prędkość wiatru: **`r round(mean(airquality$Wind), 1)`** mph.
+* W kolumnie `Ozone` brakuje **`r sum(is.na(aq$Ozone))`** obserwacji (`r round(mean(is.na(aq$Ozone)) * 100, 1)`% zbioru).
+* W kolumnie `Solar.R` brakuje **`r sum(is.na(aq$Solar.R))`** obserwacji (`r round(mean(is.na(aq$Solar.R)) * 100, 1)`% zbioru).
+* Zmienne `Wind`, `Temp`, `Month` oraz `Day` są kompletne.
