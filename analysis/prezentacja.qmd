@@ -1,7 +1,7 @@
 ---
 title: "Jakość powietrza w Nowym Jorku (1973)"
 subtitle: "Analiza zbioru danych airquality"
-author: "Mateusz"
+author: "Mateusz Ostapkowicz"
 date: "`r Sys.Date()`"
 bibliography: references.bib
 format:
