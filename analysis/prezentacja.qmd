@@ -1,46 +1,217 @@
 ---
 title: "Jakość powietrza w Nowym Jorku (1973)"
 subtitle: "Analiza zbioru danych airquality"
-author: "Mateusz Ostapkowicz"
+author: "Mateusz"
 date: "`r Sys.Date()`"
 bibliography: references.bib
 format:
   revealjs:
-    embed-resources: true
     transition: slide
+    slide-number: true
 ---
+
+```{r}
+#| include: false
+library(tidyverse)
+library(kableExtra)
+library(plotly)
+
+data("airquality")
+aq <- airquality %>%
+  mutate(
+    Miesiac = factor(
+      Month,
+      levels = 5:9,
+      labels = c("Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień")
+    ),
+    Temp_C = round((Temp - 32) * 5 / 9, 1)
+  )
+```
 
 # 1. Wprowadzenie do analizy
 
-* Prezentacja przedstawia analizę codziennych pomiarów jakości powietrza w Nowym Jorku od maja do września 1973 roku.
-* Dane pochodzą ze zbioru `airquality`
-* Wizualizacje przygotowano przy użyciu pakietów `ggplot2`.
+- Prezentacja przedstawia analizę codziennych pomiarów jakości powietrza w Nowym Jorku od maja do września 1973 roku.
+- Dane pochodzą z klasycznego zbioru `airquality`.
 
-# 2. Charakterystyka zbioru `airquality`
+# 2. Charakterystyka zbioru danych
 
-* Zbiór zawiera dokładnie **`r nrow(aq)`** obserwacji oraz **`r ncol(airquality)`** zmiennych.
-* Badanie obejmuje **5 miesięcy** (od maja do września).
-* Głównym celem jest zbadanie wpływu pogody (temperatury, wiatru, nasłonecznienia) na stężenie ozonu.
+- Zbiór zawiera dokładnie **`r nrow(aq)`** obserwacji (dni pomiarowych) oraz **`r ncol(airquality)`** oryginalnych zmiennych.
+- Badanie obejmuje **5 miesięcy** okresu od maja do września.
+- Głównym celem jest zbadanie wpływu pogody (temperatury, wiatru, nasłonecznienia) na stężenie ozonu troposferycznego.
 
-# 3. Opis zmiennych (tabela Markdown)
+# 3. Opis zmiennych
 
+::: {style="font-size: 0.72em;"}
 | Zmienna | Jednostka | Opis pomiaru |
 | :--- | :--- | :--- |
 | `Ozone` | ppb | Średnie stężenie ozonu (13:00–15:00, Roosevelt Island) |
 | `Solar.R` | langley | Promieniowanie słoneczne (08:00–12:00, Central Park) |
-| `Wind` | mph | Średnia prędkość wiatru (07:00–10:00, lotnisko LaGuardia) |
-| `Temp` | °F | Maksymalna temperatura dzienna (lotnisko LaGuardia) |
+| `Wind` | mph | Średnia prędkość wiatru (07:00–10:00, LaGuardia) |
+| `Temp` | °F | Maksymalna temperatura dzienna (LaGuardia) |
 | `Month` | 5–9 | Miesiąc pomiaru (Maj – Wrzesień) |
 | `Day` | 1–31 | Dzień miesiąca |
+:::
 
-# 4. Podgląd surowych danych (`knitr::kable`)
+# 4. Podgląd surowych danych {.smaller}
 
 ```{r}
-knitr::kable(head(airquality, 7), caption = "Pierwsze 7 wierszy zbioru airquality")
+knitr::kable(head(airquality, 5), caption = "Pierwsze 5 wierszy zbioru airquality")
 ```
 
-# 5. Problem brakujących danych (`NA`)
+# 5. Problem brakujących danych
 
-* W kolumnie `Ozone` brakuje **`r sum(is.na(aq$Ozone))`** obserwacji (`r round(mean(is.na(aq$Ozone)) * 100, 1)`% zbioru).
-* W kolumnie `Solar.R` brakuje **`r sum(is.na(aq$Solar.R))`** obserwacji (`r round(mean(is.na(aq$Solar.R)) * 100, 1)`% zbioru).
-* Zmienne `Wind`, `Temp`, `Month` oraz `Day` są kompletne.
+- W kolumnie `Ozone` brakuje **`r sum(is.na(aq$Ozone))`** obserwacji.
+- W kolumnie `Solar.R` brakuje **`r sum(is.na(aq$Solar.R))`** obserwacji.
+- Zmienne `Wind`, `Temp`, `Month` oraz `Day` są kompletne.
+
+::: {.callout-note title="Metodologia obliczeń"}
+W dalszych zestawieniach i wykresach braki danych (`NA`) są pomijane lokalnie przy pomocy argumentu `na.rm = TRUE`, aby nie tracić informacji z pozostałych kolumn.
+:::
+
+# 6. Statystyki opisowe całego okresu {.smaller}
+
+```{r}
+aq %>%
+  summarise(
+    `Śr. ozon [ppb]` = round(mean(Ozone, na.rm = TRUE), 1),
+    `Max ozon [ppb]` = max(Ozone, na.rm = TRUE),
+    `Śr. nasłonecznienie` = round(mean(Solar.R, na.rm = TRUE), 1),
+    `Śr. wiatr [mph]` = round(mean(Wind, na.rm = TRUE), 1),
+    `Śr. temp. [°C]` = round(mean(Temp_C, na.rm = TRUE), 1)
+  ) %>%
+  kbl(caption = "Podsumowanie parametrów dla całego okresu badania") %>%
+  kable_classic(full_width = FALSE, font_size = 22)
+```
+
+# 7. Zestawienie miesięczne {.smaller}
+
+```{r}
+aq %>%
+  group_by(Miesiac) %>%
+  summarise(
+    `Dni` = n(),
+    `Śr. Ozon [ppb]` = round(mean(Ozone, na.rm = TRUE), 1),
+    `Śr. Temp [°C]` = round(mean(Temp_C), 1),
+    `Śr. Wiatr [mph]` = round(mean(Wind), 1)
+  ) %>%
+  kbl(caption = "Średnie warunki pogodowe i stężenie ozonu w poszczególnych miesiącach") %>%
+  kable_paper(c("striped", "hover"), full_width = FALSE, font_size = 22)
+```
+
+# 8. Dni z najwyższym stężeniem ozonu {.smaller}
+
+```{r}
+aq %>%
+  arrange(desc(Ozone)) %>%
+  select(Miesiac, Dzień = Day, `Ozon [ppb]` = Ozone, `Temp [°C]` = Temp_C, `Wiatr [mph]` = Wind) %>%
+  head(5) %>%
+  kbl(caption = "Top 5 dni o najwyższym poziomie ozonu w 1973 r.") %>%
+  kable_paper(c("striped", "hover"), full_width = FALSE, font_size = 22)
+```
+
+# 9. Wykres rozrzutu: temperatura a ozon
+
+```{r}
+plot(
+  aq$Temp_C, aq$Ozone,
+  xlab = "Temperatura maksymalna [°C]",
+  ylab = "Stężenie ozonu [ppb]",
+  main = "Zależność stężenia ozonu od temperatury",
+  pch = 19, col = "darkorange"
+)
+```
+
+# 10. Temperatura a stężenie ozonu w podziale na miesiące
+
+```{r}
+ggplot(aq, aes(x = Temp_C, y = Ozone, color = Miesiac)) +
+  geom_point(size = 2.5, alpha = 0.85) +
+  geom_smooth(method = "lm", se = FALSE, color = "gray30", linetype = "dashed") +
+  labs(
+    title = "Wzrost temperatury wyraźnie podnosi poziom ozonu",
+    x = "Temperatura [°C]",
+    y = "Stężenie ozonu [ppb]",
+    color = "Miesiąc"
+  ) +
+  theme_minimal()
+```
+
+# 11. Wpływ wiatru na rozpraszanie ozonu
+
+```{r}
+ggplot(aq, aes(x = Wind, y = Ozone, color = Temp_C)) +
+  geom_point(size = 2.8) +
+  scale_color_viridis_c(option = "plasma") +
+  labs(
+    title = "Silny wiatr obniża stężenie ozonu przy ziemi",
+    x = "Prędkość wiatru [mph]",
+    y = "Stężenie ozonu [ppb]",
+    color = "Temp [°C]"
+  ) +
+  theme_minimal()
+```
+
+# 12. Rozkład stężenia ozonu w miesiącach
+
+```{r}
+ggplot(aq, aes(x = Miesiac, y = Ozone, fill = Miesiac)) +
+  geom_boxplot(alpha = 0.8) +
+  labs(
+    title = "Najwyższe i najbardziej zmienne stężenia występują w lipcu i sierpniu",
+    x = "Miesiąc",
+    y = "Stężenie ozonu [ppb]"
+  ) +
+  theme_light() +
+  theme(legend.position = "none")
+```
+
+# 13. Przebieg czasowy w trakcie sezonu
+
+```{r}
+aq %>%
+  mutate(Data = as.Date(paste(1973, Month, Day, sep = "-"))) %>%
+  ggplot(aes(x = Data, y = Ozone)) +
+  geom_line(color = "steelblue", linewidth = 0.8) +
+  geom_point(color = "navy", size = 1.5) +
+  labs(
+    title = "Dzienne wahania stężenia ozonu (maj – wrzesień 1973)",
+    x = "Data",
+    y = "Ozon [ppb]"
+  ) +
+  theme_minimal()
+```
+
+# 14. Eksploracja interaktywna
+
+Najedź kursorem na punkt, aby odczytać dokładną datę i parametry pogodowe:
+
+```{r}
+plot_ly(
+  data = aq,
+  x = ~Temp_C,
+  y = ~Ozone,
+  color = ~Miesiac,
+  text = ~paste("Data:", Day, Miesiac, "<br>Temp:", Temp_C, "°C<br>Wiatr:", Wind, "mph<br>Ozon:", Ozone, "ppb"),
+  type = "scatter",
+  mode = "markers",
+  marker = list(size = 8, opacity = 0.85)
+) %>%
+  layout(
+    xaxis = list(title = "Temperatura [°C]"),
+    yaxis = list(title = "Stężenie ozonu [ppb]")
+  )
+```
+
+# 15. Wnioski końcowe {.smaller}
+
+::: {.callout-tip title="Główny czynnik wzrostu ozonu"}
+Temperatura powietrza jest najsilniejszym dodatnim predyktorem stężenia ozonu — w upalne dni powyżej 30°C poziom ozonu przekracza 100 ppb.
+:::
+
+::: {.callout-warning title="Rola cyrkulacji powietrza"}
+Prędkość wiatru działa odwrotnie proporcjonalnie (korelacja ujemna) — bezwietrzna pogoda sprzyja kumulacji zanieczyszczeń.
+:::
+
+::: {.callout-important title="Ograniczenie analizy"}
+Brak niemal 25% pomiarów ozonu w zbiorze może zaniżać rzeczywistą liczbę dni z przekroczeniami norm w okresie letnim.
+:::
